@@ -1,6 +1,6 @@
 [package]
 name = "woopwoop"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 description = "A small, fast address geocoder. Finds anywhere, even out in woop woop."
 license = "Apache-2.0"
@@ -8,7 +8,7 @@ repository = "https://github.com/Nosdesk/woopwoop"
 keywords = ["geocoding", "address", "gnaf", "geocoder", "maps"]
 categories = ["science::geo"]
 readme = "README.md"
-exclude = ["docs/", ".github/", "eval/*.tsv", "*.pack", "tiles/", "eval/osm_addresses/"]
+exclude = ["docs/", ".github/", "eval/*.tsv", "*.pack", "tiles/", "wasm/", "eval/osm_addresses/"]
 
 [dependencies]
 fst = "0.4"
@@ -19,7 +19,7 @@ opt-level = 3
 lto = "thin"
 
 [workspace]
-members = ["tiles"]
+members = ["tiles", "wasm"]
 exclude = ["eval/osm_addresses"]
 
 [profile.wasm]
