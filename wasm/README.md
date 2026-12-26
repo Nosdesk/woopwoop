@@ -36,4 +36,4 @@ const error = wasm.load(p, size); // 0, or the length of a message at result_ptr
 {"declined":"not_found"}
 ```
 
-`precision` is `house`, `street` or `locality`. `declined` is `not_found`, `unreadable` or `postal_address`. If the read fails or a call ever traps, throw the instance away and make a new one, so a retry doesn't hold two packs.
+`precision` is `house`, `street` or `locality`. `declined` is `not_found`, `unreadable` or `postal_address`. If the read fails or a call ever traps, throw the instance away and make a new one, so a retry doesn't hold two packs. Do the same to change packs, as `load` keeps the old one until the new one is ready.

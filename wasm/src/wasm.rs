@@ -62,11 +62,16 @@ pub unsafe extern "C" fn load(p: *mut u8, len: usize) -> usize {
 /// no pack is loaded.
 ///
 /// # Safety
-/// `p` and `len` must describe a live, filled buffer from `alloc`.
+/// `p` and `len` must describe a live, filled buffer from `alloc`, or `len` must be zero.
 #[no_mangle]
 pub unsafe extern "C" fn search(p: *const u8, len: usize) -> usize {
-    // SAFETY: the caller guarantees the buffer is live and initialised.
-    let text = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(p, len) });
+    let text: &[u8] = if len == 0 {
+        &[]
+    } else {
+        // SAFETY: the caller guarantees the buffer is live and initialised.
+        unsafe { std::slice::from_raw_parts(p, len) }
+    };
+    let text = String::from_utf8_lossy(text);
     PACK.with(|pack| {
         pack.borrow()
             .as_ref()

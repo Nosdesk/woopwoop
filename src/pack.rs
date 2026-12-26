@@ -323,16 +323,16 @@ impl Pack {
         }
         let section = |i: usize| -> Result<Slice, Error> {
             let at = 12 + i * 16;
-            let bounds = |start: u64, len: u64| {
-                let end = start.checked_add(len).filter(|e| *e <= map.len() as u64)?;
-                Some((start as usize, end as usize))
-            };
-            let (start, end) =
-                bounds(word(at), word(at + 8)).ok_or(Error::Invalid("section out of bounds"))?;
+            // Checked before narrowing, as usize is 32 bits in WebAssembly.
+            let start = word(at);
+            let end = start
+                .checked_add(word(at + 8))
+                .filter(|e| *e <= map.len() as u64)
+                .ok_or(Error::Invalid("section out of bounds"))?;
             Ok(Slice {
                 map: map.clone(),
-                start,
-                end,
+                start: start as usize,
+                end: end as usize,
             })
         };
         let streets = Map::new(section(0)?).map_err(|_| Error::Invalid("bad street index"))?;

@@ -39,13 +39,16 @@ pub fn read(standard: &Path, each: impl FnMut(&Record)) -> Result<usize> {
     read_states(standard, STATES, each)
 }
 
-/// Like [`read`], for only the states named, such as `["VIC", "TAS"]`. An unknown state
-/// is an error, so a typo can't quietly build a pack with a state missing.
+/// Like [`read`], for only the states named, such as `["VIC", "TAS"]`. An unknown state,
+/// or none at all, is an error, so a mistake can't quietly build a pack with a state missing.
 pub fn read_states(
     standard: &Path,
     states: &[&str],
     mut each: impl FnMut(&Record),
 ) -> Result<usize> {
+    if states.is_empty() {
+        return Err(Error::new(ErrorKind::InvalidInput, "no states named"));
+    }
     if let Some(unknown) = states.iter().find(|s| !STATES.contains(s)) {
         return Err(Error::new(
             ErrorKind::InvalidInput,

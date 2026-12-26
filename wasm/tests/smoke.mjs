@@ -37,4 +37,5 @@ assert.equal(found[0].place_confirmed, true);
 assert.equal(found[0].source, 'smoke test');
 assert.deepEqual(search('PO Box 12, Windsor'), { declined: 'postal_address' });
 assert.deepEqual(search('12 Macquarie St, Sydney'), { declined: 'not_found' });
+assert.equal(JSON.parse(result(wasm.search(0, 0))).declined, 'unreadable');
 console.log('wasm smoke test passed');
