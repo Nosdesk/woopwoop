@@ -8,7 +8,7 @@ repository = "https://github.com/Nosdesk/woopwoop"
 keywords = ["geocoding", "address", "gnaf", "geocoder", "maps"]
 categories = ["science::geo"]
 readme = "README.md"
-exclude = ["docs/", ".github/", "eval/*.tsv", "*.pack", "tiles/", "eval/osm_addresses/"]
+exclude = ["docs/", ".github/", "eval/*.tsv", "*.pack", "tiles/", "wasm/", "eval/osm_addresses/"]
 
 [dependencies]
 fst = "0.4"
@@ -19,7 +19,7 @@ opt-level = 3
 lto = "thin"
 
 [workspace]
-members = ["tiles"]
+members = ["tiles", "wasm"]
 exclude = ["eval/osm_addresses"]
 
 [profile.wasm]

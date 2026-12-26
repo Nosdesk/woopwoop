@@ -1,0 +1,15 @@
+[package]
+name = "woopwoop-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "Searches a WoopWoop address pack from WebAssembly."
+license = "Apache-2.0"
+repository = "https://github.com/Nosdesk/woopwoop"
+readme = "README.md"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+woopwoop = { path = ".." }

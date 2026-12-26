@@ -46,6 +46,8 @@ cargo run --release -- build-gnaf "G-NAF/G-NAF AUGUST 2026/Standard" au.pack "G-
 cargo run --release -- search au.pack "1 Macquarie St, Sydney"
 ```
 
+Add `--states VIC` for a smaller pack of only the states you need, separated by commas.
+
 For America, Canada and New Zealand, export addresses, towns and roads from [Overture Maps](https://docs.overturemaps.org/guides/addresses/) using the scripts in `eval/`, which need `duckdb`:
 
 ```sh
@@ -62,6 +64,10 @@ Overture's towns and roads are under the ODbL and its addresses aren't, so these
 The UK isn't in Overture. Build it from OpenStreetMap addresses, listed by `eval/osm_addresses`, and [Code-Point Open](https://www.ordnancesurvey.co.uk/products/code-point-open), converted by `eval/codepoint.py`. Add its postcode rows to the places file. Each postcode covers about 15 homes, so an address OpenStreetMap lacks still lands close by.
 
 Building takes under a minute for most countries, and about four minutes with 6 GB of memory for America.
+
+## WebAssembly
+
+[`woopwoop-wasm`](wasm) searches a pack from a WebAssembly module, for places like Cloudflare Workers. In Rust, `Pack::from_bytes` reads a pack that's already in memory.
 
 ## Maps
 

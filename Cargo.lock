@@ -52,3 +52,10 @@ version = "0.1.0"
 dependencies = [
  "miniz_oxide",
 ]
+
+[[package]]
+name = "woopwoop-wasm"
+version = "0.1.0"
+dependencies = [
+ "woopwoop",
+]

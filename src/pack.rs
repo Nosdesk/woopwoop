@@ -204,8 +204,25 @@ impl Gazetteer for WithTowns<'_> {
     }
 }
 
+/// Where a pack's bytes live: a mapped file, or memory the caller filled.
+enum Bytes {
+    Mapped(Mmap),
+    Owned(Vec<u8>),
+}
+
+impl std::ops::Deref for Bytes {
+    type Target = [u8];
+
+    fn deref(&self) -> &[u8] {
+        match self {
+            Self::Mapped(m) => m,
+            Self::Owned(v) => v,
+        }
+    }
+}
+
 struct Slice {
-    map: Arc<Mmap>,
+    map: Arc<Bytes>,
     start: usize,
     end: usize,
 }
@@ -279,12 +296,23 @@ fn leading_number(s: &str) -> Option<i64> {
 }
 
 impl Pack {
+    /// Maps a pack file. Addresses stay on disk until a search touches them.
     pub fn open(path: impl AsRef<Path>) -> Result<Self, Error> {
         let file = File::open(path)?;
         // SAFETY: the pack is read-only and treated as untrusted bytes: every
         // section is bounds-checked here and read through checked slices. Replace
         // packs by writing a new file and renaming, never by editing one in place.
-        let map = Arc::new(unsafe { Mmap::map(&file)? });
+        Self::read(Bytes::Mapped(unsafe { Mmap::map(&file)? }))
+    }
+
+    /// Reads a pack already in memory, for places with no files to map, like
+    /// WebAssembly. The pack keeps `bytes` rather than copying them.
+    pub fn from_bytes(bytes: Vec<u8>) -> Result<Self, Error> {
+        Self::read(Bytes::Owned(bytes))
+    }
+
+    fn read(bytes: Bytes) -> Result<Self, Error> {
+        let map = Arc::new(bytes);
         if map.len() < 12 + SECTIONS * 16 || &map[..8] != MAGIC {
             return Err(Error::Invalid("not a WoopWoop pack"));
         }
@@ -295,11 +323,12 @@ impl Pack {
         }
         let section = |i: usize| -> Result<Slice, Error> {
             let at = 12 + i * 16;
-            let (start, len) = (word(at) as usize, word(at + 8) as usize);
-            let end = start
-                .checked_add(len)
-                .filter(|e| *e <= map.len())
-                .ok_or(Error::Invalid("section out of bounds"))?;
+            let bounds = |start: u64, len: u64| {
+                let end = start.checked_add(len).filter(|e| *e <= map.len() as u64)?;
+                Some((start as usize, end as usize))
+            };
+            let (start, end) =
+                bounds(word(at), word(at + 8)).ok_or(Error::Invalid("section out of bounds"))?;
             Ok(Slice {
                 map: map.clone(),
                 start,

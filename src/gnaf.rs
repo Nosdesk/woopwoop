@@ -35,9 +35,29 @@ fn field<'a>(fields: &[&'a str], at: usize) -> &'a str {
 }
 
 /// Calls `each` for every principal address, and returns how many there were.
-pub fn read(standard: &Path, mut each: impl FnMut(&Record)) -> Result<usize> {
+pub fn read(standard: &Path, each: impl FnMut(&Record)) -> Result<usize> {
+    read_states(standard, STATES, each)
+}
+
+/// Like [`read`], for only the states named, such as `["VIC", "TAS"]`. An unknown state
+/// is an error, so a typo can't quietly build a pack with a state missing.
+pub fn read_states(
+    standard: &Path,
+    states: &[&str],
+    mut each: impl FnMut(&Record),
+) -> Result<usize> {
+    if let Some(unknown) = states.iter().find(|s| !STATES.contains(s)) {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            format!(
+                "unknown state {unknown:?}, expected one of {}",
+                STATES.join(", ")
+            ),
+        ));
+    }
     let mut count = 0;
-    for state in STATES {
+    // In the release's order, so naming a state twice doesn't read it twice.
+    for state in STATES.iter().filter(|s| states.contains(s)) {
         let table = |name: &str| standard.join(format!("{state}_{name}_psv.psv"));
         let mut localities: HashMap<String, String> = HashMap::new();
         rows(&table("LOCALITY"), |c, f| {

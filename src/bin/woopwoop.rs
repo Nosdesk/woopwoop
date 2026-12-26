@@ -8,7 +8,7 @@ use std::time::Instant;
 use woopwoop::{gnaf, search_all, Country, Outcome, Pack, PackBuilder, Precision, Record};
 
 const USAGE: &str = "usage:
-  woopwoop build-gnaf <G-NAF Standard folder> <out.pack> [source label]
+  woopwoop build-gnaf <G-NAF Standard folder> <out.pack> [source label] [--states VIC,TAS]
   woopwoop build-tsv <tsv of: number, street, locality, postcode, region, lat, lon, optional dataset> <out.pack> <source label> <AU|US>
   woopwoop build-overture <addresses.tsv> <places.tsv> <roads.tsv> <out.pack> <source label> <AU|US|CA|NZ|GB>
   woopwoop datasets <pack>
@@ -116,8 +116,22 @@ fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["build-gnaf", dir, out, ref rest @ ..] => {
             let started = Instant::now();
-            let mut builder = PackBuilder::new(rest.first().copied().unwrap_or("G-NAF"));
-            let read = gnaf::read(Path::new(dir), |r| builder.add(r))?;
+            let (label, states) = match *rest {
+                [] => ("G-NAF", None),
+                ["--states", states] => ("G-NAF", Some(states)),
+                [label] if !label.starts_with("--") => (label, None),
+                [label, "--states", states] => (label, Some(states)),
+                _ => return Err(USAGE.into()),
+            };
+            let mut builder = PackBuilder::new(label);
+            let read = match states {
+                None => gnaf::read(Path::new(dir), |r| builder.add(r))?,
+                Some(list) => {
+                    let list = list.to_uppercase();
+                    let states: Vec<&str> = list.split(',').map(str::trim).collect();
+                    gnaf::read_states(Path::new(dir), &states, |r| builder.add(r))?
+                }
+            };
             let kept = builder.finish(out)?;
             println!(
                 "read {read}, kept {kept}, {} MB, {:.1?}",
